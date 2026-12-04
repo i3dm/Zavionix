@@ -1,6 +1,6 @@
 -- Zavionix RDT for Jeti. Values are already scaled by the EX decoder.
 local S, renderer, menu, mode
-local APP_VERSION="1.3.3"
+local APP_VERSION="1.3.5"
 local TELEMETRY_FULL_SCREEN=4
 local modelImages, missingModelImages = {}, {}
 local function load(name)
@@ -85,17 +85,13 @@ local function drawPhotoMessage(x,y,w,h,lines)
   end
 end
 local function drawAssignedModelImage(path,w,h)
-  local size=w>=480 and h>=272 and "480x272" or w>=320 and h>=240 and "320x240" or
-    w>=320 and h>=160 and "320x160" or "310x150"
-  local bw,bh=size:match("(%d+)x(%d+)")
-  bw,bh=tonumber(bw),tonumber(bh)
-  local sx,sy=bw/320,bh/160
+  local sx,sy=w/320,h/160
   local photoBoxH=math.floor(78*sy+0.5)
-  local photoScaleY=(size=="320x240" or size=="480x272") and sx or sy
+  local photoScaleY=math.min(sx,sy)
   local photoW=math.floor(120*sx+0.5)
   local photoH=math.floor(78*photoScaleY+0.5)
-  local x=math.floor((w-bw)/2)+math.floor(25*sx)
-  local y=math.floor((h-bh)/2)+math.floor(31*sy+(photoBoxH-photoH)/2)
+  local x=math.floor(25*sx)
+  local y=math.floor(31*sy+(photoBoxH-photoH)/2)
   local image=selectedModelImage(path)
 
   lcd.setColor(100,100,100)
