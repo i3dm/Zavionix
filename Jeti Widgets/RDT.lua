@@ -1,6 +1,7 @@
 -- Zavionix RDT for Jeti. Values are already scaled by the EX decoder.
 local S, renderer, menu, mode
-local APP_VERSION="1.3.5"
+local APP_VERSION="1.3.6"
+local lastCanvas
 local TELEMETRY_FULL_SCREEN=4
 local modelImages, missingModelImages = {}, {}
 local function load(name)
@@ -116,6 +117,14 @@ local function drawAssignedModelImage(path,w,h)
 end
 local function draw(w,h,detail)
   if menu then return end
+  if not detail then
+    local canvas=tostring(w).."x"..tostring(h)
+    if canvas~=lastCanvas then
+      lastCanvas=canvas
+      print("RDT "..APP_VERSION..": canvas "..canvas..", LCD "..
+        tostring(lcd.width).."x"..tostring(lcd.height))
+    end
+  end
   local color=S.cfg.theme==2 or (S.cfg.theme==1 and S.color)
   local nextMode=color and not detail and w>=300 and h>=145 and "draw" or "mono"
   if mode~=nextMode then renderer=nil; collectgarbage("collect"); mode=nextMode end
@@ -131,6 +140,14 @@ local function close()
   collectgarbage("collect")
 end
 local function init()
+  -- API 1.7: DS-24II compatibility mode uses legacy drawing coordinates.
+  -- Select native mode before registering windows or loading any images.
+  -- Older firmware may not expose this property; preserve its existing mode.
+  local ok,native=pcall(system.getProperty,"NativeDraw")
+  if ok and (native==0 or native==1) and type(system.setProperty)=="function" then
+    local changed,err=pcall(system.setProperty,"NativeDraw",1)
+    if not changed then print("RDT: NativeDraw unavailable: "..tostring(err)) end
+  end
   S=load("core")
   S.modelImagePath=assignedModelImagePath()
   S.version=APP_VERSION
